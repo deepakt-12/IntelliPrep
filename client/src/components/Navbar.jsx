@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,7 +21,7 @@ function Navbar() {
         <NavLink 
           to="/dashboard" 
           style={({ isActive }) => ({
-            color: isActive ? '#fff' : 'var(--text-muted)',
+            color: isActive ? 'var(--text-main)' : 'var(--text-muted)',
             textDecoration: 'none',
             fontSize: '0.95rem',
             fontWeight: isActive ? '600' : '500',
@@ -35,7 +35,7 @@ function Navbar() {
         <NavLink 
           to="/profile" 
           style={({ isActive }) => ({
-            color: isActive ? '#fff' : 'var(--text-muted)',
+            color: isActive ? 'var(--text-main)' : 'var(--text-muted)',
             textDecoration: 'none',
             fontSize: '0.95rem',
             fontWeight: isActive ? '600' : '500',
@@ -49,7 +49,7 @@ function Navbar() {
       </nav>
 
       <div className="user-profile">
-        <span className="username" style={{ borderRight: '1px solid rgba(255,255,255,0.08)', paddingRight: '16px' }}>
+        <span className="username" style={{ borderRight: '1px solid var(--border-medium)', paddingRight: '16px' }}>
           {user?.name || 'User'}
         </span>
         <button className="btn btn-secondary btn-logout" onClick={handleLogout} style={{ padding: '6px 14px', fontSize: '0.8rem' }}>

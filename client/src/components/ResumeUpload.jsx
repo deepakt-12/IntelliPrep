@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import api from '../services/api';
 
 function ResumeUpload({ onUploadSuccess }) {
@@ -32,7 +32,9 @@ function ResumeUpload({ onUploadSuccess }) {
         }
       });
 
-      if (response.data && response.data.resume) {
+      if (response.data && response.data.user) {
+        onUploadSuccess(response.data.user);
+      } else if (response.data && response.data.resume) {
         onUploadSuccess(response.data.resume);
       }
     } catch (err) {

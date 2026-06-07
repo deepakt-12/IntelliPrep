@@ -1,0 +1,21 @@
+const fs = require('fs');
+const path = require('path');
+require('dotenv').config();
+const pdfData = `%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length 44 >>\nstream\nBT\n/F1 24 Tf\n100 100 Td\n(Hello) Tj\nET\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000010 00000 n \n0000000061 00000 n \n0000000116 00000 n \n0000000214 00000 n \n0000000293 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n362\n%%EOF\n`;
+const filePath = path.join(__dirname, 'test_resume.pdf');
+fs.writeFileSync(filePath, pdfData, 'utf8');
+const envLines = fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/);
+const tokenLine = envLines.find(l => l && !l.includes('=') && l.length > 20);
+console.log('token line found:', !!tokenLine);
+const theToken = tokenLine ? tokenLine.trim() : null;
+console.log('token:', theToken ? '[present]' : '[missing]');
+(async () => {
+  const formData = new FormData();
+  const fileBlob = new Blob([fs.readFileSync(filePath)], { type: 'application/pdf' });
+  formData.append('resume', fileBlob, 'test_resume.pdf');
+  const headers = { Authorization: `Bearer ${theToken}` };
+  const res = await fetch('http://localhost:3000/api/resume/upload', { method: 'POST', headers, body: formData });
+  console.log('status', res.status);
+  const text = await res.text();
+  console.log(text);
+})();

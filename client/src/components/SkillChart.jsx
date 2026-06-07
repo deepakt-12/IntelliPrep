@@ -1,6 +1,6 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
-function SkillChart({ resume }) {
+function SkillChart({ resume, size = 300 }) {
   // Dimensions
   const dimensions = useMemo(() => [
     { name: 'Frontend', keywords: ['react', 'html', 'css', 'js', 'javascript', 'vue', 'angular', 'frontend', 'ui', 'ux', 'sass', 'tailwind'] },
@@ -34,9 +34,8 @@ function SkillChart({ resume }) {
   }, [resume, dimensions]);
 
   // SVG parameters
-  const size = 300;
   const center = size / 2;
-  const maxRadius = 100;
+  const maxRadius = size * 0.33;
   
   // Calculate polar-to-cartesian coordinates
   const getCoordinates = (index, value, radiusScale = 1) => {
@@ -65,7 +64,7 @@ function SkillChart({ resume }) {
 
   // Labels positioning
   const labels = dimensions.map((dim, index) => {
-    const { x, y } = getCoordinates(index, 118, 1.0);
+    const { x, y } = getCoordinates(index, 122, 1.0);
     // Align text anchor dynamically
     let textAnchor = 'middle';
     if (x < center - 10) textAnchor = 'end';
@@ -73,8 +72,102 @@ function SkillChart({ resume }) {
     return { name: dim.name, x, y, textAnchor, score: scores[index] };
   });
 
+  const isSmall = size < 200;
+
+  if (isSmall) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+          {/* Radial Grid Lines */}
+          {dimensions.map((_, index) => {
+            const end = getCoordinates(index, 100, 1.0);
+            return (
+              <line
+                key={`line-${index}`}
+                x1={center}
+                y1={center}
+                x2={end.x}
+                y2={end.y}
+                stroke="var(--text-light)"
+                strokeWidth="0.5"
+                strokeOpacity="0.25"
+              />
+            );
+          })}
+
+          {/* Concentric Hexagons */}
+          {gridPolygons.map((points, idx) => (
+            <polygon
+              key={`grid-${idx}`}
+              points={points}
+              fill="none"
+              stroke="var(--text-light)"
+              strokeWidth="0.5"
+              strokeOpacity="0.15"
+            />
+          ))}
+
+          {/* Inner shaded area representing scores */}
+          <polygon
+            points={scorePolygonPoints}
+            fill="var(--primary-glow)"
+            stroke="var(--primary)"
+            strokeWidth="1.5"
+            style={{ 
+              transition: 'all 0.8s ease-out',
+              filter: 'drop-shadow(0 0 4px var(--primary-glow))' 
+            }}
+          />
+
+          {/* Markers/circles on vertices */}
+          {scores.map((val, index) => {
+            const { x, y } = getCoordinates(index, val);
+            return (
+              <circle
+                key={`dot-${index}`}
+                cx={x}
+                cy={y}
+                r="2.5"
+                fill="var(--secondary)"
+                stroke="#fff"
+                strokeWidth="0.5"
+                style={{ transition: 'all 0.8s ease-out' }}
+              />
+            );
+          })}
+
+          {/* Labels & values */}
+          {labels.map((lbl, index) => (
+            <g key={`label-group-${index}`}>
+              <text
+                x={lbl.x}
+                y={lbl.y - 1}
+                fill="var(--text-muted)"
+                fontSize="7"
+                fontWeight="700"
+                textAnchor={lbl.textAnchor}
+              >
+                {lbl.name === 'Soft Skills / Mgmt' ? 'Soft Skills' : lbl.name === 'DevOps / Cloud' ? 'DevOps' : lbl.name === 'AI / Mobile' ? 'AI/ML' : lbl.name}
+              </text>
+              <text
+                x={lbl.x}
+                y={lbl.y + 6}
+                fill="var(--secondary)"
+                fontSize="6"
+                fontWeight="800"
+                textAnchor={lbl.textAnchor}
+              >
+                {lbl.score}%
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    );
+  }
+
   return (
-    <div className="panel-card" style={{ marginBottom: '24px', textAlign: 'center' }}>
+    <div className="panel-card" style={{ marginBottom: '24px', textAlign: 'center', width: '100%' }}>
       <h2 className="panel-title" style={{ textAlign: 'left', fontSize: '1.1rem', marginBottom: '16px' }}>Skills Radar Chart</h2>
       
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
@@ -89,8 +182,9 @@ function SkillChart({ resume }) {
                 y1={center}
                 x2={end.x}
                 y2={end.y}
-                stroke="rgba(255, 255, 255, 0.08)"
+                stroke="var(--text-light)"
                 strokeWidth="1"
+                strokeOpacity="0.2"
               />
             );
           })}
@@ -101,8 +195,9 @@ function SkillChart({ resume }) {
               key={`grid-${idx}`}
               points={points}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.05)"
+              stroke="var(--text-light)"
               strokeWidth="1"
+              strokeOpacity="0.1"
             />
           ))}
 
@@ -162,7 +257,7 @@ function SkillChart({ resume }) {
           ))}
         </svg>
       </div>
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-dark)', marginTop: '8px' }}>
+      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px' }}>
         *Skill levels calculated dynamically via resume semantic scanning.
       </p>
     </div>

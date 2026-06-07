@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 function RoadmapCard({ resume }) {
   // Generate learning roadmap phases based on resume score and text
